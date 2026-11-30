@@ -7,6 +7,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ExtensibilidadeTest {
 
@@ -43,7 +45,7 @@ class ExtensibilidadeTest {
         ProdutoIndividual segundo = new ProdutoIndividual(
                 "Curso B", "Curso B", new BigDecimal("300.00"));
 
-        Produto composicao = new ComposicaoPersonalizada(
+        ComposicaoPersonalizada composicao = new ComposicaoPersonalizada(
                 "Pacote de cursos",
                 "Composição criada fora da implementação padrão de kit",
                 List.of(primeiro, segundo)
@@ -53,11 +55,65 @@ class ExtensibilidadeTest {
         kit.adicionar(composicao);
 
         assertEquals(0, new BigDecimal("500.00").compareTo(kit.calcularPreco()));
+        assertSame(composicao, kit.getComponentes().get(0));
         assertEquals("Pacote de cursos", kit.getComponentes().get(0).getNome());
         assertEquals(
                 "Composição criada fora da implementação padrão de kit",
                 kit.getComponentes().get(0).getDescricao()
         );
+    }
+
+    @Test
+    void composicaoPersonalizadaExpoeComponentesSemPermitirAlteracaoExterna() {
+        ProdutoIndividual curso = new ProdutoIndividual(
+                "Curso", "Curso", new BigDecimal("100.00"));
+        ProdutoIndividual livro = new ProdutoIndividual(
+                "Livro", "Livro", new BigDecimal("50.00"));
+
+        ComposicaoPersonalizada composicao = new ComposicaoPersonalizada(
+                "Pacote",
+                "Pacote de estudos",
+                List.of(curso)
+        );
+
+        List<Produto> componentes = composicao.getComponentes();
+
+        assertThrows(UnsupportedOperationException.class, () -> componentes.add(livro));
+        assertThrows(UnsupportedOperationException.class, () -> componentes.remove(0));
+        assertEquals(1, composicao.getComponentes().size());
+        assertSame(curso, composicao.getComponentes().get(0));
+    }
+
+    @Test
+    void deveImpedirCicloEntreKitEComposicaoPersonalizada() {
+        KitPromocional kit = new KitPromocional("Kit", "Kit de teste");
+        ComposicaoPersonalizada composicao = new ComposicaoPersonalizada(
+                "Composição externa",
+                "Composição que já contém o kit"
+        );
+
+        composicao.adicionar(kit);
+
+        assertThrows(IllegalArgumentException.class, () -> kit.adicionar(composicao));
+        assertTrue(kit.getComponentes().isEmpty());
+        assertEquals(1, composicao.getComponentes().size());
+        assertSame(kit, composicao.getComponentes().get(0));
+    }
+
+    @Test
+    void deveImpedirCicloIndiretoComDiferentesImplementacoesDeComposto() {
+        KitPromocional kitA = new KitPromocional("Kit A", "Kit A");
+        ComposicaoPersonalizada composicaoB = new ComposicaoPersonalizada(
+                "Composição B",
+                "Composição personalizada"
+        );
+        KitPromocional kitC = new KitPromocional("Kit C", "Kit C");
+
+        kitA.adicionar(composicaoB);
+        composicaoB.adicionar(kitC);
+
+        assertThrows(IllegalArgumentException.class, () -> kitC.adicionar(kitA));
+        assertTrue(kitC.getComponentes().isEmpty());
     }
 
     private static final class ProdutoComTaxa implements Produto {
@@ -92,44 +148,6 @@ class ExtensibilidadeTest {
         @Override
         public BigDecimal calcularPreco() {
             return precoBase.add(taxa);
-        }
-    }
-
-    private static final class ComposicaoPersonalizada implements Produto {
-
-        private final String nome;
-        private final String descricao;
-        private final List<Produto> itens;
-
-        private ComposicaoPersonalizada(
-                String nome,
-                String descricao,
-                List<Produto> itens
-        ) {
-            this.nome = nome;
-            this.descricao = descricao;
-            this.itens = List.copyOf(itens);
-        }
-
-        @Override
-        public String getNome() {
-            return nome;
-        }
-
-        @Override
-        public String getDescricao() {
-            return descricao;
-        }
-
-        @Override
-        public BigDecimal calcularPreco() {
-            BigDecimal total = BigDecimal.ZERO;
-
-            for (Produto item : itens) {
-                total = total.add(item.calcularPreco());
-            }
-
-            return total;
         }
     }
 }

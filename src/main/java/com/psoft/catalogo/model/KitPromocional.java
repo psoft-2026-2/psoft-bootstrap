@@ -11,7 +11,7 @@ import java.util.List;
  * <p>O preço é calculado recursivamente por meio do polimorfismo da
  * abstração {@link Produto}, sem verificar o tipo concreto dos componentes.</p>
  */
-public class KitPromocional implements Produto {
+public class KitPromocional implements ProdutoComposto {
 
     private final String nome;
     private final String descricao;
@@ -30,24 +30,13 @@ public class KitPromocional implements Produto {
         this.descricao = descricao;
     }
 
+    @Override
     public void adicionar(Produto componente) {
-        if (componente == null) {
-            throw new IllegalArgumentException("O componente não pode ser nulo.");
-        }
-
-        if (componente == this) {
-            throw new IllegalArgumentException("Um kit não pode conter a si mesmo.");
-        }
-
-        if (componente instanceof KitPromocional kit && kit.contem(this)) {
-            throw new IllegalArgumentException(
-                    "A composição informada criaria um ciclo entre os kits."
-            );
-        }
-
+        validarAdicao(componente);
         componentes.add(componente);
     }
 
+    @Override
     public void remover(Produto componente) {
         if (componente == null) {
             throw new IllegalArgumentException("O componente não pode ser nulo.");
@@ -60,6 +49,7 @@ public class KitPromocional implements Produto {
         }
     }
 
+    @Override
     public List<Produto> getComponentes() {
         return List.copyOf(componentes);
     }
@@ -83,20 +73,6 @@ public class KitPromocional implements Produto {
         }
 
         return total;
-    }
-
-    private boolean contem(Produto produto) {
-        for (Produto componente : componentes) {
-            if (componente == produto) {
-                return true;
-            }
-
-            if (componente instanceof KitPromocional kit && kit.contem(produto)) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     @Override

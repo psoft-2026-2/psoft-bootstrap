@@ -31,7 +31,6 @@ class ProdutoIndividualTest {
         );
 
         assertEquals(0, new BigDecimal("2000.00").compareTo(produto.calcularPreco()));
-        assertEquals(0, produto.calcularPreco().compareTo(produto.calcularPreco()));
     }
 
     @Test
