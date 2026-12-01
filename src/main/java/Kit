@@ -1,0 +1,42 @@
+class Kit implements ProdutoComponent {
+    private String nome;
+    private List<ProdutoComponent> composicao;
+
+    public Kit(String nome) {
+        this.nome = nome;
+        this.composicao = new ArrayList<>();
+    }
+
+    public void adicionar(ProdutoComponent produto) {
+        composicao.add(produto);
+    }
+
+    public void remover(ProdutoComponent produto) {
+        composicao.remove(produto);
+    }
+
+    public void consultarComposicao() {
+        System.out.println("Composicao do kit " + nome + ":");
+
+        for (ProdutoComponent produto : composicao) {
+            System.out.println("- " + produto.getNome()
+                    + " | R$ " + produto.getPreco());
+        }
+    }
+
+    @Override
+    public String getNome() {
+        return nome;
+    }
+
+    @Override
+    public double getPreco() {
+        double total = 0;
+
+        for (ProdutoComponent produto : composicao) {
+            total += produto.getPreco();
+        }
+
+        return total;
+    }
+}

@@ -1,0 +1,8 @@
+import java.util.ArrayList;
+import java.util.List;
+
+// Interface comum
+interface ProdutoComponent {
+    String getNome();
+    double getPreco();
+}
