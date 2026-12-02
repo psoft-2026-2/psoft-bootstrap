@@ -1,5 +1,13 @@
-.idea/*
-.vscode
-.gradle
-build
-target
+# IDE
+.idea/
+.vscode/
+*.iml
+.classpath
+.project
+.settings/
+
+# Build
+.gradle/
+build/
+out/
+target/
