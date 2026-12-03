@@ -15,6 +15,6 @@ public class Usuario implements Inscrito {
     public void notificaDesconto(Evento e) {
         Produto p = e.getProduto();
         System.out.println(nome + ": " + p.getNome() + " em promocao em " + p.getLink()
-                + ", cupom " + p.getCupom().getCodigo());
+                + ", cupom " + p.getCupom().getCodigo() + ", valor do desconto " + p.getCupom().getValor());
     }
 }

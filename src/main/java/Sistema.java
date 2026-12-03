@@ -1,9 +1,9 @@
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public class Sistema {
     private List<Produto> produtos = new ArrayList<>();
-    private List<Cupom> cupons = new ArrayList<>();
     private AgenteAdapter agenteAdapter;
     private List<Usuario> usuarios = new ArrayList<>();
     private List<List<Integer>> usuarioProdutosDesconto = new ArrayList<>();
@@ -55,6 +55,16 @@ public class Sistema {
             indices.replaceAll(x -> x > i ? x - 1 : x);
         }
         return true;
+    }
+
+    public void addCupom(int indProduto, Cupom cupom) {
+        Produto produto = produtos.get(indProduto);
+        produto.setCupom(Objects.requireNonNull(cupom, "Cupom nao pode ser nulo"));
+        notificaInscritos(new Evento(produto, "desconto"));
+    }
+
+    public void removeCupom(int indProduto) {
+        produtos.get(indProduto).setCupom(null);
     }
 
     public void desconto(int indUser, int indProd) {
