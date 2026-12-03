@@ -1,39 +1,32 @@
-public class Produto{
-    private final int id;
+public class Produto {
     private String nome;
-    private double preco;
+    private float valor;
+    private String link;
+    private Cupom cupom;
 
-    public Produto(int id, String nome, double preco){
-        this.id = id;
+    public Produto(String nome, String link, float valor) {
         this.nome = nome;
-        this.preco = preco;
+        this.link = link;
+        this.valor = valor;
     }
 
-    public int getId() {
-        return id;
-    }
-
-    public double getPreco() {
-        return preco;
+    public String getLink() {
+        return link;
     }
 
     public String getNome() {
         return nome;
     }
-    
-    public boolean setPreco(double preco) {
-        if (preco < 0) {
-            return false;
-        }
-        this.preco = preco;
-        return true;
+
+    public double getValor() {
+        return valor;
     }
-    
-    public boolean setNome(String nome) {
-        if (nome == null || nome.isEmpty()) {
-            return false;
-        }
-        this.nome = nome;
-        return true;
+
+    public Cupom getCupom() {
+        return cupom;
+    }
+
+    public void setCupom(Cupom cupom) {
+        this.cupom = cupom;
     }
 }
